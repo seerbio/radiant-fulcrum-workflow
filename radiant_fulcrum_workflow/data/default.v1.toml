@@ -45,7 +45,7 @@ decoy_sequence_column = 'PeptideStringWithModsDecoyOrigin'
 reannotate_decoys = true
 
 [protein_rollup]
-backend = 'directlfq'
+backend = 'iohq'
 qvalue_threshold = 0.01
 
 [protein_scoring]
