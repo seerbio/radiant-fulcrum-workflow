@@ -64,8 +64,13 @@ mode = 'overwrite'
 qval_thresh = 1.0
 
 [peptide_quant]
-backend = 'basic'
+backend = 'radiant_top_corr'
+fallback_to_raw = false
+fragment_score_threshold = 0.3
 intensity_column = 'TotalIntensityRaw'
+max_transitions = 8
+min_transitions = 1
+qvalue_threshold = 0.01
 sample_column = 'filename'
 
 [peptide_quant.normalization]
