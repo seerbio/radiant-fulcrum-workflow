@@ -53,8 +53,8 @@ assign_confidence = true
 rollup_level = 'precursor'
 
 [protein_scoring.confidence_kwargs]
-desc = false
-score_column = 'nsp'
+desc = true
+score_column = 'min_errprob'
 
 [search]
 backend = 'radiant'
