@@ -15,7 +15,7 @@ score_column = 'ClassifierScore'
 decoy_ratio = 1.0
 
 [cortado.pi0_kwargs]
-subset_size = 20000
+subset_size = 200000
 
 [library]
 [library.airpot]
@@ -35,7 +35,7 @@ score_column = 'ClassifierScore'
 decoy_ratio = 1.0
 
 [library.cortado.pi0_kwargs]
-subset_size = 20000
+subset_size = 200000
 
 [library.output]
 backend = 'write_library'

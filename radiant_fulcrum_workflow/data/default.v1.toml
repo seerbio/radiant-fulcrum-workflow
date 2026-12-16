@@ -15,7 +15,7 @@ score_column = 'ClassifierScore'
 decoy_ratio = 1.0
 
 [cortado.pi0_kwargs]
-subset_size = 20000
+subset_size = 200000
 
 [output]
 backend = 'combined'
