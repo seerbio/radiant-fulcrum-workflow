@@ -9,6 +9,7 @@ block_relative_error = 0.0001
 desc = true
 num_blocks = 50000
 pep_fdr_type = 'psm-precursor'
+psm_method = 'storey_tdc'
 score_column = 'ClassifierScore'
 
 [cortado.errprob_kwargs]
