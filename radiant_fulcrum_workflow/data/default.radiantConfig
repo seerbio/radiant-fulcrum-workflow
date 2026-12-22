@@ -8,7 +8,7 @@ skipScanCount = 3
 
 [General]
 reannotate = false
-shortReport = true
+shortReport = false
 threadCount = 0
 verbosity = 0
 
