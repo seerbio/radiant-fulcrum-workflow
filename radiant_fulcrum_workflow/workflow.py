@@ -115,27 +115,21 @@ def radiant(
     )
 
     # If the caller switches peptide_quant.backend away from the default, rebuild
-    # the section from defaults for the chosen backend so backend-specific options
-    # (e.g. radiant_top_corr's fragment_score_threshold) do not leak into `basic`.
+    # the section from generic defaults so backend-specific options (e.g.
+    # radiant_top_corr's fragment_score_threshold) do not leak into other backends.
     override_pq = overrides.get("peptide_quant") if overrides else None
     if isinstance(override_pq, _Mapping) and "backend" in override_pq:
         default_pq = params.get("peptide_quant", _deepcopy_dotdict())
         new_backend = override_pq["backend"]
-        if new_backend != default_pq.get("backend"):
-            if new_backend == "basic":
-                base_pq = _deepcopy_dotdict(
-                    backend="basic",
-                    intensity_column="TotalIntensityRaw",
-                    sample_column=default_pq.get("sample_column", "filename"),
-                )
-                if "normalization" in default_pq:
-                    base_pq["normalization"] = _deepcopy_dotdict(
-                        default_pq["normalization"]
-                    )
-            else:
-                base_pq = _deepcopy_dotdict(
-                    backend=new_backend,
-                    sample_column=default_pq.get("sample_column", "filename"),
+        if new_backend is not None and new_backend != default_pq.get("backend"):
+            base_pq = _deepcopy_dotdict(
+                backend=new_backend,
+                intensity_column="TotalIntensityRaw",
+                sample_column=default_pq.get("sample_column", "filename"),
+            )
+            if "normalization" in default_pq:
+                base_pq["normalization"] = _deepcopy_dotdict(
+                    default_pq["normalization"]
                 )
             params["peptide_quant"] = base_pq
 

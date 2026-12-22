@@ -32,10 +32,14 @@ class TestWorkflow12Fixes(unittest.TestCase):
                 config="c.radiantConfig",
                 results_dir=td,
             )
-        self.assertEqual(p_lf.peptide_quant.intensity_column, "radiant_intensity")
-        self.assertEqual(p_mbr.peptide_quant.intensity_column, "radiant_intensity")
-        self.assertEqual(p_lf.peptide_quant.qvalue_threshold, 0.01)
-        self.assertEqual(p_mbr.peptide_quant.qvalue_threshold, 0.01)
+        for params in (p_lf, p_mbr):
+            self.assertEqual(params.peptide_quant.backend, "radiant_top_corr")
+            self.assertEqual(params.peptide_quant.intensity_column, "radiant_intensity")
+            self.assertEqual(params.peptide_quant.qvalue_threshold, 0.01)
+            self.assertEqual(params.peptide_quant.fragment_score_threshold, 0.3)
+            self.assertEqual(params.peptide_quant.min_transitions, 1)
+            self.assertEqual(params.peptide_quant.max_transitions, 8)
+            self.assertIs(params.peptide_quant.fallback_to_raw, False)
 
     def test_fdr_thresh_propagates_to_peptide_quant(self):
         with tempfile.TemporaryDirectory() as td:
@@ -87,6 +91,51 @@ class TestWorkflow12Fixes(unittest.TestCase):
         ):
             self.assertNotIn(bad_key, pq)
         self.assertEqual(pq["normalization"]["backend"], "mediandense")
+
+    def test_none_backend_override_preserves_defaults(self):
+        captured = {}
+
+        def _fake_wf(**kwargs):
+            captured.update(kwargs)
+            return ("psms", "prots")
+
+        with tempfile.TemporaryDirectory() as td, patch.object(
+            wf_mod, "_get_workflow", return_value=_fake_wf
+        ):
+            wf_mod.radiant(
+                library="lib.tsv",
+                fasta="db.fasta",
+                mzml=["a.mzML"],
+                results_dir=td,
+                overrides={"peptide_quant": {"backend": None}},
+            )
+        pq = captured["peptide_quant"]
+        self.assertEqual(pq["backend"], "radiant_top_corr")
+        self.assertEqual(pq["intensity_column"], "radiant_intensity")
+        self.assertEqual(pq["fragment_score_threshold"], 0.3)
+
+    def test_other_backend_override_preserves_raw_and_normalization(self):
+        captured = {}
+
+        def _fake_wf(**kwargs):
+            captured.update(kwargs)
+            return ("psms", "prots")
+
+        with tempfile.TemporaryDirectory() as td, patch.object(
+            wf_mod, "_get_workflow", return_value=_fake_wf
+        ):
+            wf_mod.radiant(
+                library="lib.tsv",
+                fasta="db.fasta",
+                mzml=["a.mzML"],
+                results_dir=td,
+                overrides={"peptide_quant": {"backend": "custom_backend"}},
+            )
+        pq = captured["peptide_quant"]
+        self.assertEqual(pq["backend"], "custom_backend")
+        self.assertEqual(pq["intensity_column"], "TotalIntensityRaw")
+        self.assertEqual(pq["normalization"]["backend"], "mediandense")
+        self.assertNotIn("fragment_score_threshold", pq)
 
 
 if __name__ == "__main__":
