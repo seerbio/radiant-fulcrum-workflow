@@ -121,7 +121,9 @@ def radiant(
     if isinstance(override_pq, _Mapping) and "backend" in override_pq:
         default_pq = params.get("peptide_quant", _deepcopy_dotdict())
         new_backend = override_pq["backend"]
-        if new_backend is not None and new_backend != default_pq.get("backend"):
+        if new_backend is not None and new_backend != default_pq.get(
+            "backend"
+        ):
             base_pq = _deepcopy_dotdict(
                 backend=new_backend,
                 intensity_column="TotalIntensityRaw",

@@ -2,7 +2,7 @@ import configparser
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 from radiant_fulcrum_workflow import workflow as wf_mod
 
@@ -34,9 +34,13 @@ class TestWorkflow12Fixes(unittest.TestCase):
             )
         for params in (p_lf, p_mbr):
             self.assertEqual(params.peptide_quant.backend, "radiant_top_corr")
-            self.assertEqual(params.peptide_quant.intensity_column, "radiant_intensity")
+            self.assertEqual(
+                params.peptide_quant.intensity_column, "radiant_intensity"
+            )
             self.assertEqual(params.peptide_quant.qvalue_threshold, 0.01)
-            self.assertEqual(params.peptide_quant.fragment_score_threshold, 0.3)
+            self.assertEqual(
+                params.peptide_quant.fragment_score_threshold, 0.3
+            )
             self.assertEqual(params.peptide_quant.min_transitions, 1)
             self.assertEqual(params.peptide_quant.max_transitions, 8)
             self.assertIs(params.peptide_quant.fallback_to_raw, False)
